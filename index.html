@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Carnet laser</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Carnet laser">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#efe4cf" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16120e" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:#efe4cf;--card:#fbf6ec;--ink:#1f1812;--mute:#6b5a47;--line:#d8c7a8;--blue:#2448e0;--red:#c2261b;--chip:#e3d3b5}
+@media(prefers-color-scheme:dark){:root{--bg:#16120e;--card:#221c16;--ink:#f2e8d6;--mute:#b5a48d;--line:#3a3026;--blue:#7c95ff;--red:#ff7a6e;--chip:#2d251d}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);margin:0}
+body{color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button,input,select,textarea,label{touch-action:manipulation}
+.wrap{max-width:1300px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header.wrap{padding-top:calc(16px + env(safe-area-inset-top,0px))}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+.sub{color:var(--mute);margin:4px 0 0}
+button{font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.5}
+.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.danger{color:var(--red)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding-block:12px 8px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.tools{display:flex;gap:8px}
+#q{flex:1;font:inherit;font-size:17px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:46px;-webkit-appearance:none}
+.chips{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{background:var(--chip);border:0;border-radius:99px;padding:6px 14px;min-height:36px;font-size:14px;white-space:nowrap;flex:none}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px;padding-top:8px;padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;text-align:left;padding:0;font-weight:400}
+.ph{aspect-ratio:4/3;background:repeating-linear-gradient(100deg,#c89b62 0 7px,#b98a52 7px 11px,#d2a874 11px 22px);display:block;width:100%;object-fit:cover}
+.body{padding:14px 16px 16px;display:grid;gap:10px}
+.name{font-size:20px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{background:var(--chip);border-radius:6px;padding:2px 8px;font-size:14px;white-space:nowrap}
+.set{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:4px 10px;font-size:15px;border-top:1px dashed var(--line);padding-top:10px;font-variant-numeric:tabular-nums}
+.set b{font-weight:600}.set .h{color:var(--mute);font-size:13px}
+.g{color:var(--blue)}.d{color:var(--red)}
+.empty{grid-column:1/-1;border:2px dashed var(--line);border-radius:14px;padding:40px 20px;text-align:center;color:var(--mute)}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:6;min-height:56px;padding:0 22px;border-radius:28px;font-size:17px;box-shadow:0 4px 14px rgb(0 0 0/.25)}
+.toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;z-index:20;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+dialog{border:0;border-radius:16px;padding:0;background:var(--card);color:var(--ink);width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgb(20 14 8/.55)}
+.dhead,.dfoot{position:sticky;z-index:2;background:var(--card);display:flex;gap:10px;justify-content:space-between;align-items:center;padding:12px 16px}
+.dhead{top:0;border-bottom:1px solid var(--line);padding-top:calc(12px + env(safe-area-inset-top,0px))}
+.dfoot{bottom:0;border-top:1px solid var(--line);padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));flex-wrap:wrap}
+.dhead strong{font-size:20px}
+.dbody{padding:16px;display:grid;gap:14px}
+.dbody p{margin:0}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-height:46px}
+select{-webkit-appearance:none;appearance:none}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;margin:0}
+legend{font-weight:800;padding:0 6px}
+.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pick{display:block;position:relative;border-radius:12px;overflow:hidden;cursor:pointer}
+.pick img,.pick .ph{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.pick span{position:absolute;left:10px;bottom:10px;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:99px;font-size:15px}
+.hidefile{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.msg{font-size:14px;color:var(--mute);flex-basis:100%;margin:0}
+.msg:empty{display:none}
+.err{color:var(--red)}
+.foot{color:var(--mute);font-size:14px}
+.ai{border:1px solid var(--blue);border-radius:12px;padding:12px;display:grid;gap:10px;background:color-mix(in srgb,var(--blue) 7%,var(--card))}
+.airow{display:flex;gap:8px;align-items:center}
+.airow input{flex:1}
+.res{display:grid;gap:6px}
+.res b{font-size:18px}
+.sug{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:2px 10px;font-size:14px;font-variant-numeric:tabular-nums}
+.draft{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--chip);border-radius:10px;padding:8px 12px;font-size:14px}
+.draft button{min-height:36px;padding:4px 12px;font-size:14px}
+hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+@media(max-width:700px){dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}.f3 label{font-size:13px}}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
+</style>
+</head>
+<body>
+<header class="wrap"><h1>Carnet laser</h1><p class="sub">Réglages Falcon A1 testés · puissance %, vitesse mm/min</p></header>
+<div class="bar wrap">
+  <div class="tools"><input id="q" type="search" enterkeyhint="search" placeholder="Chercher…" autocomplete="off"><button id="setbtn">Réglages</button></div>
+  <div class="chips" id="chips"></div>
+</div>
+<main class="wrap"><div class="grid" id="grid"><div class="empty">Chargement…</div></div></main>
+<button class="primary fab" id="add">+ Nouveau matériau</button>
+<div class="toast" id="toast" style="opacity:0"></div>
+
+<dialog id="dlg">
+  <form id="frm" novalidate>
+    <div class="dhead"><strong id="ftitle">Nouveau matériau</strong><button type="button" id="close">Fermer</button></div>
+    <div class="dbody">
+      <div class="draft" id="draft" hidden><span>Brouillon repris : termine ton test puis enregistre.</span><button type="button" id="restart">Recommencer</button></div>
+      <label class="pick"><div id="prev" class="ph"></div><span id="picklbl">Ajouter une photo</span><input id="photo" class="hidefile" type="file" accept="image/*"></label>
+      <button type="button" id="aibtn" hidden>Reconnaître le matériau avec l'IA</button>
+      <div class="ai" id="ai" hidden>
+        <p><b>Quelle épaisseur fait ce matériau ?</b></p>
+        <div class="airow"><input id="aiep" inputmode="decimal" enterkeyhint="go" autocomplete="off" placeholder="ex. 3"><span>mm</span><button type="button" class="primary" id="aigo">Analyser</button></div>
+        <div class="res" id="aires"></div>
+      </div>
+      <label>Nom<input id="nom" enterkeyhint="next" autocomplete="off" placeholder="ex. Médaille alu ronde 25 mm"></label>
+      <div class="f2">
+        <label>Matière<input id="essence" list="ess" enterkeyhint="next" autocomplete="off" placeholder="ex. Peuplier, inox"></label>
+        <label>Famille<select id="type"><option value="">–</option><option>Bois massif</option><option>Contreplaqué</option><option>MDF</option><option>Placage</option><option>Métal</option><option>Acrylique</option><option>Cuir</option><option>Ardoise</option><option>Verre</option><option>Carton / papier</option><option>Liège</option><option>Tissu</option><option>Autre</option></select></label>
+        <label>Épaisseur (mm)<input id="ep" inputmode="decimal" enterkeyhint="next" autocomplete="off"></label>
+        <label>Format<input id="format" enterkeyhint="next" autocomplete="off" placeholder="ex. A4"></label>
+      </div>
+      <datalist id="ess"><option>Peuplier</option><option>Bouleau</option><option>Hêtre</option><option>Pin</option><option>Chêne</option><option>Noyer</option><option>Érable</option><option>Okoumé</option><option>Tilleul</option><option>Aluminium anodisé</option><option>Aluminium brut</option><option>Inox</option><option>Laiton</option><option>Acier peint</option><option>Acrylique noir</option><option>Cuir végétal</option><option>Ardoise</option></datalist>
+      <fieldset><legend class="g">Gravure</legend><div class="f3">
+        <label>Puissance %<input id="gP" inputmode="decimal" enterkeyhint="next" autocomplete="off"></label>
+        <label>Vitesse<input id="gV" inputmode="numeric" enterkeyhint="next" autocomplete="off"></label>
+        <label>Passes<input id="gN" inputmode="numeric" enterkeyhint="next" autocomplete="off"></label></div></fieldset>
+      <fieldset><legend class="d">Découpe</legend><div class="f3">
+        <label>Puissance %<input id="dP" inputmode="decimal" enterkeyhint="next" autocomplete="off"></label>
+        <label>Vitesse<input id="dV" inputmode="numeric" enterkeyhint="next" autocomplete="off"></label>
+        <label>Passes<input id="dN" inputmode="numeric" enterkeyhint="done" autocomplete="off"></label></div></fieldset>
+      <label>Notes<textarea id="notes" rows="2" placeholder="ex. air assist, spray de marquage…"></textarea></label>
+    </div>
+    <div class="dfoot">
+      <p class="msg" id="msg"></p>
+      <span><button type="button" class="danger" id="del" hidden>Supprimer</button> <button type="button" id="delok" hidden style="background:var(--red);border-color:var(--red);color:#fff">Oui, supprimer</button></span>
+      <button class="primary" id="save" style="flex:1;max-width:260px">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="st"><div class="dhead"><strong>Réglages</strong><button type="button" id="stclose">Fermer</button></div>
+  <div class="dbody">
+    <p><b>Clé API Claude</b> pour la reconnaissance IA</p>
+    <label>Clé (commence par sk-ant-)<input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…"></label>
+    <label>Modèle<input id="model" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <button class="primary" id="keysave">Enregistrer la clé</button>
+    <p class="foot">La clé reste uniquement sur cet iPhone. Crée-la sur console.anthropic.com (rubrique API Keys) et mets un plafond de dépense. Une analyse coûte environ 1 à 2 centimes.</p>
+    <hr>
+    <p><b>Sauvegarde</b></p>
+    <p class="foot" id="stinfo"></p>
+    <button class="primary" id="exp">Exporter ma sauvegarde</button>
+    <label class="pick" style="cursor:pointer"><button type="button" id="impbtn" style="width:100%">Restaurer depuis un fichier</button><input id="imp" class="hidefile" type="file" accept=".json,application/json"></label>
+    <p class="msg" id="stmsg"></p>
+  </div>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const F=['nom','essence','type','ep','format','gP','gV','gN','dP','dV','dN','notes'];
+const NUM=['ep','gP','gV','gN','dP','dV','dN'];
+const DEF_MODEL='claude-sonnet-5-5';
+let items=[],filter='',editing=null,newPhoto=null,aiOut=null,aiCtl=null;
+const urls=new Map();
+const has=x=>x!==''&&x!=null;
+const v=(x,u='')=>has(x)?esc(x)+u:'–';
+const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,x){try{localStorage.setItem(k,x);return true}catch{return false}},del(k){try{localStorage.removeItem(k)}catch{}}};
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>e.style.opacity=0,2000)}
+const blur=()=>{const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))a.blur()};
+const toData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r('');f.readAsDataURL(b)});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+/* ---------- local database (IndexedDB) ---------- */
+let idb;
+const openDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('carnet-laser',1);r.onupgradeneeded=()=>r.result.createObjectStore('fiches',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const tx=(mode,fn)=>new Promise((res,rej)=>{const t=idb.transaction('fiches',mode);const s=t.objectStore('fiches');const out=fn(s);t.oncomplete=()=>res(out?.result);t.onerror=()=>rej(t.error)});
+const all=()=>tx('readonly',s=>s.getAll());
+const put=d=>tx('readwrite',s=>s.put(d));
+const remove=id=>tx('readwrite',s=>s.delete(id));
+async function reload(){items=(await all()).sort((a,b)=>b.updatedAt-a.updatedAt);render()}
+function photoURL(i){if(!i.photo)return '';let u=urls.get(i.id);if(!u||u.b!==i.photo){if(u)URL.revokeObjectURL(u.u);u={b:i.photo,u:URL.createObjectURL(i.photo)};urls.set(i.id,u)}return u.u}
+
+function render(){
+  const q=$('q').value.trim().toLowerCase();
+  const fam=[...new Set(items.map(i=>i.type).filter(Boolean))].sort();
+  $('chips').innerHTML=fam.length>1?[['','Tous'],...fam.map(e=>[e,e])].map(([k,l])=>`<button class="chip" data-e="${esc(k)}" aria-pressed="${k===filter}">${esc(l)}</button>`).join(''):'';
+  if(!items.length){$('grid').innerHTML='<div class="empty"><b style="font-size:18px;color:var(--ink)">Ton carnet est vide</b><br>Touche « + Nouveau matériau », prends-le en photo et laisse l’IA proposer les réglages.</div>';return}
+  const list=items.filter(i=>(!filter||i.type===filter)&&(!q||[i.nom,i.essence,i.type,i.format,i.notes,has(i.ep)?i.ep+' mm '+i.ep+'mm':''].join(' ').toLowerCase().includes(q)));
+  if(!list.length){$('grid').innerHTML='<div class="empty">Aucun matériau ne correspond à ta recherche.</div>';return}
+  $('grid').innerHTML=list.map(i=>`<button class="card" data-id="${esc(i.id)}">
+    ${i.photo?`<img class="ph" alt="" decoding="async" src="${photoURL(i)}">`:'<span class="ph"></span>'}
+    <span class="body"><span class="name">${esc(i.nom||'Sans nom')}</span>
+    <span class="meta">${[i.essence,i.type,has(i.ep)?i.ep+' mm':'',i.format].filter(Boolean).map(m=>`<span>${esc(m)}</span>`).join('')}</span>
+    <span class="set"><span></span><span class="h">Puiss.</span><span class="h">Vitesse</span><span class="h">Passes</span>
+    <b class="g">Gravure</b><span>${v(i.gP,' %')}</span><span>${v(i.gV)}</span><span>${v(i.gN)}</span>
+    <b class="d">Découpe</b><span>${v(i.dP,' %')}</span><span>${v(i.dV)}</span><span>${v(i.dN)}</span></span>
+    ${i.notes?`<span style="font-size:14px;color:var(--mute)">${esc(i.notes)}</span>`:''}</span></button>`).join('');
+}
+
+/* ---------- form ---------- */
+function setPrev(src){$('prev').outerHTML=src?`<img id="prev" alt="" src="${esc(src)}">`:'<div id="prev" class="ph"></div>';$('picklbl').textContent=src?'Changer la photo':'Ajouter une photo'}
+function msg(t,err){$('msg').textContent=t;$('msg').className='msg'+(err?' err':'')}
+const DK='carnet-laser-brouillon';
+const loadDraft=()=>{try{return JSON.parse(ls.get(DK)||'null')}catch{return null}};
+let dT;function saveDraft(){if(editing)return;clearTimeout(dT);dT=setTimeout(async()=>{const f={};F.forEach(k=>f[k]=$(k).value);const photo=newPhoto?await toData(newPhoto):'';if(!ls.set(DK,JSON.stringify({f,photo})))ls.set(DK,JSON.stringify({f,photo:''}))},400)}
+function open(item){
+  editing=item||null;newPhoto=null;
+  const dr=item?null:loadDraft();
+  $('ftitle').textContent=item?'Modifier':'Nouveau matériau';
+  F.forEach(k=>$(k).value=(dr?dr.f[k]:item?.[k])??'');
+  $('photo').value='';msg('');
+  $('del').hidden=!item;$('delok').hidden=true;$('draft').hidden=!dr;
+  setPrev(item?.photo?photoURL(item):null);
+  if(dr?.photo)fetch(dr.photo).then(r=>r.blob()).then(b=>{newPhoto=b;setPrev(URL.createObjectURL(b));aiReset()}).catch(()=>{});
+  aiReset();
+  $('dlg').showModal();$('dlg').scrollTop=0;
+  return !!dr;
+}
+function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,1400/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.82)};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+
+const order=['nom','essence','ep','format','gP','gV','gN','dP','dV','dN'];
+$('frm').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName==='TEXTAREA')return;e.preventDefault();const i=order.indexOf(e.target.id);if(i>-1&&i<order.length-1)$(order[i+1]).focus();else blur()});
+$('frm').addEventListener('input',saveDraft);$('frm').addEventListener('change',saveDraft);
+$('dlg').addEventListener('pointerdown',e=>{if(!e.target.closest('input,textarea,select,label'))blur()});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();blur()}});
+addEventListener('touchmove',()=>{if(document.activeElement===$('q'))blur()},{passive:true});
+$('grid').addEventListener('pointerdown',blur);
+
+$('photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;setPrev(URL.createObjectURL(f));try{newPhoto=await shrink(f)}catch{newPhoto=f}saveDraft();aiReset();$('aibtn').click()};
+$('add').onclick=()=>{if(!open())$('photo').click()};
+$('restart').onclick=()=>{ls.del(DK);open();$('photo').click()};
+$('close').onclick=()=>{blur();$('dlg').close()};
+$('q').oninput=render;
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(b){filter=b.dataset.e;render()}};
+$('grid').onclick=e=>{const c=e.target.closest('.card');if(c)open(items.find(i=>i.id===c.dataset.id))};
+$('del').onclick=()=>{$('delok').hidden=false;msg('Supprimer définitivement cette fiche ?')};
+$('delok').onclick=async()=>{const it=editing;$('dlg').close();try{await remove(it.id);await reload();toast('Fiche supprimée')}catch{toast('Suppression impossible')}};
+$('frm').onsubmit=async e=>{
+  e.preventDefault();blur();
+  const d={id:editing?.id||uid()};
+  F.forEach(k=>{const x=$(k).value.trim();d[k]=NUM.includes(k)&&x!==''&&!isNaN(x.replace(',','.'))?Number(x.replace(',','.')):x});
+  if(!d.nom)d.nom=[d.essence,has(d.ep)?d.ep+' mm':''].filter(Boolean).join(' ')||'Sans nom';
+  d.photo=newPhoto||editing?.photo||null;
+  d.updatedAt=Date.now();
+  try{await put(d);if(!editing)ls.del(DK);$('dlg').close();await reload();toast('Enregistré ✓')}
+  catch(err){msg('Échec : '+(err?.message||err),1)}
+};
+
+/* ---------- AI recognition (Claude API, key stays on the phone) ---------- */
+function aiReset(){aiOut=null;aiCtl?.abort();$('ai').hidden=true;$('aires').innerHTML='';$('aibtn').hidden=!(newPhoto||editing?.photo)}
+$('aibtn').onclick=()=>{$('ai').hidden=false;$('aibtn').hidden=true;$('aiep').value=$('ep').value;$('aires').innerHTML=ls.get('key')?'':'<p class="err">Ajoute d’abord ta clé API dans Réglages.</p>';$('aiep').focus()};
+$('aiep').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();$('aigo').click()}});
+const PROMPT=ep=>`Tu aides un graveur amateur qui utilise un laser à diode Creality Falcon A1 (vitesse en mm/min, puissance en %). Regarde la photo du matériau à graver : bois, contreplaqué, MDF, métal (aluminium anodisé ou brut, inox, laiton, acier peint), acrylique, cuir, ardoise, verre, carton, liège, tissu… Épaisseur donnée par l'utilisateur : ${ep} mm.
+Identifie la matière probable et sa famille, puis propose des réglages de départ prudents pour cette épaisseur (gravure et découpe), qu'il testera sur une chute. Sois réaliste sur les limites d'un laser à diode : il ne découpe pas le métal ni le verre, l'acrylique transparent ou clair réagit mal, l'inox et l'alu brut demandent en général un spray de marquage ou une vitesse lente pour un marquage sombre. Le PVC et le vinyle dégagent du chlore toxique : si tu en vois, signale-le dans conseil.
+Réponds uniquement avec un objet JSON, sans texte autour : {"essence":"matière en français, courte","type":"Bois massif|Contreplaqué|MDF|Placage|Métal|Acrylique|Cuir|Ardoise|Verre|Carton / papier|Liège|Tissu|Autre","confiance":"faible|moyenne|bonne","indices":"1 phrase sur ce qui t'a guidé","gP":nombre,"gV":nombre,"gN":nombre,"dP":nombre,"dV":nombre,"dN":nombre,"conseil":"1 phrase pratique"}. Si la découpe est impossible ou irréaliste, mets dP, dV, dN à null et dis-le dans conseil.`;
+async function askClaude(img,ep,signal){
+  const key=ls.get('key');if(!key)throw new Error('ajoute ta clé API dans Réglages');
+  const data=(await toData(img)).split(',')[1];
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:ls.get('model')||DEF_MODEL,max_tokens:800,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:img.type||'image/jpeg',data}},{type:'text',text:PROMPT(ep)}]}]})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const m=j?.error?.message||('erreur '+r.status);throw new Error(r.status===401?'clé API refusée, vérifie-la dans Réglages':r.status===429?'trop de demandes, réessaie dans un moment':r.status===404?'modèle introuvable ('+m+')':m)}
+  const t=(j.content||[]).map(c=>c.text||'').join('');const a=t.indexOf('{'),b=t.lastIndexOf('}');
+  if(a<0)throw new Error('réponse illisible');return JSON.parse(t.slice(a,b+1));
+}
+$('aigo').onclick=async()=>{
+  blur();const ep=$('aiep').value.trim().replace(',','.');const r=$('aires');
+  if(!ep||isNaN(ep)){r.innerHTML='<p class="err">Indique l’épaisseur en mm.</p>';return}
+  if(!navigator.onLine){r.innerHTML='<p class="err">Pas de connexion internet : l’IA a besoin du réseau. Tu peux remplir la fiche à la main.</p>';return}
+  r.innerHTML='<p>Analyse de la photo…</p>';$('aigo').disabled=true;aiCtl=new AbortController();
+  try{
+    const img=newPhoto||editing?.photo;if(!img)throw new Error('ajoute d’abord une photo');
+    const o=await askClaude(img,ep,aiCtl.signal);aiOut={...o,ep:Number(ep)};
+    const n=x=>x==null||x===''?'–':esc(x);
+    r.innerHTML=`<b>${esc(o.essence)} · ${esc(o.type)}</b><span class="foot">Confiance ${esc(o.confiance)}. ${esc(o.indices)}</span>
+      <div class="sug"><span></span><span class="foot">Puiss.</span><span class="foot">Vitesse</span><span class="foot">Passes</span>
+      <b class="g" style="font-size:14px">Gravure</b><span>${n(o.gP)} %</span><span>${n(o.gV)}</span><span>${n(o.gN)}</span>
+      <b class="d" style="font-size:14px">Découpe</b><span>${n(o.dP)} %</span><span>${n(o.dV)}</span><span>${n(o.dN)}</span></div>
+      <span class="foot">${esc(o.conseil)}</span><span>Teste sur une chute, ajuste si besoin, puis enregistre.</span>
+      <button type="button" class="primary" id="aiuse">Remplir la fiche</button>`;
+  }catch(e){if(e?.name==='AbortError')return;r.innerHTML='<p class="err">Analyse impossible : '+esc(e?.message||e)+'</p>'}
+  finally{$('aigo').disabled=false}
+};
+$('aires').addEventListener('click',e=>{
+  if(e.target.id!=='aiuse'||!aiOut)return;const o=aiOut;
+  if(o.essence)$('essence').value=o.essence;
+  if([...$('type').options].some(x=>x.value===o.type))$('type').value=o.type;
+  $('ep').value=o.ep;
+  if(!$('nom').value.trim())$('nom').value=`${o.essence||'Matériau'} ${o.ep} mm`;
+  ['gP','gV','gN','dP','dV','dN'].forEach(k=>{if(!$(k).value.trim())$(k).value=o[k]??''});
+  $('ai').hidden=true;saveDraft();toast('À toi de tester, puis enregistre');
+});
+
+/* ---------- settings & backup ---------- */
+$('setbtn').onclick=()=>{blur();$('stmsg').textContent='';$('key').value=ls.get('key')||'';$('model').value=ls.get('model')||DEF_MODEL;$('stinfo').textContent=`${items.length} fiche${items.length>1?'s':''} sur cet iPhone. Exporte une sauvegarde de temps en temps et range-la dans Fichiers ou iCloud Drive.`;$('st').showModal()};
+$('stclose').onclick=()=>{blur();$('st').close()};
+$('keysave').onclick=()=>{blur();ls.set('key',$('key').value.trim());ls.set('model',$('model').value.trim()||DEF_MODEL);toast('Clé enregistrée ✓')};
+$('exp').onclick=async()=>{
+  const m=$('stmsg');m.className='msg';m.textContent='Préparation…';
+  try{
+    const out=[];for(const i of items){const {photo,...rest}=i;out.push({...rest,photo:photo?await toData(photo):''})}
+    const d=new Date(),day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const name=`carnet-laser-${day}.json`;
+    const file=new File([JSON.stringify({app:'carnet-laser',v:1,date:day,items:out})],name,{type:'application/json'});
+    if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Sauvegarde Carnet laser'});m.textContent='Sauvegarde prête ✓'}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove();m.textContent='Sauvegarde téléchargée ✓'}
+  }catch(e){m.className='msg'+(e?.name==='AbortError'?'':' err');m.textContent=e?.name==='AbortError'?'Export annulé.':'Échec : '+(e?.message||e)}
+};
+$('impbtn').onclick=()=>$('imp').click();
+$('imp').onchange=async e=>{
+  const f=e.target.files[0],m=$('stmsg');if(!f)return;m.className='msg';
+  try{
+    const j=JSON.parse(await f.text());if(!/^carnet-(laser|bois)$/.test(j.app)||!Array.isArray(j.items))throw new Error('ce fichier n’est pas une sauvegarde du carnet');
+    const have=new Set(items.map(i=>(i.nom||'')+'|'+i.updatedAt));let n=0;
+    for(const it of j.items){if(have.has((it.nom||'')+'|'+it.updatedAt))continue;const d={id:uid()};F.forEach(k=>d[k]=it[k]??'');d.updatedAt=Number(it.updatedAt)||Date.now();d.photo=null;
+      if(typeof it.photo==='string'&&it.photo.startsWith('data:image/')){try{d.photo=await (await fetch(it.photo)).blob()}catch{}}
+      await put(d);n++}
+    await reload();m.textContent=n?`${n} fiche${n>1?'s':''} restaurée${n>1?'s':''} ✓`:'Tout est déjà dans ton carnet.';
+  }catch(err){m.className='msg err';m.textContent='Échec : '+(err?.message||err)}
+  e.target.value='';
+};
+
+(async()=>{
+  try{idb=await openDB();await reload()}catch(e){$('grid').innerHTML='<div class="empty">Impossible d’ouvrir le carnet sur cet appareil : '+esc(e?.message||e)+'</div>'}
+  try{navigator.storage?.persist?.()}catch{}
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+}
+</script>
+</body>
+</html>
