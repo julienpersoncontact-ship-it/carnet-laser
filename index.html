@@ -302,24 +302,37 @@ $('exp').onclick=async()=>{
     else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove();m.textContent='Sauvegarde téléchargée ✓'}
   }catch(e){m.className='msg'+(e?.name==='AbortError'?'':' err');m.textContent=e?.name==='AbortError'?'Export annulé.':'Échec : '+(e?.message||e)}
 };
+async function importItems(list){
+  const have=new Set(items.map(i=>(i.nom||'')+'|'+i.updatedAt));let n=0;
+  for(const it of list){if(have.has((it.nom||'')+'|'+it.updatedAt))continue;const d={id:uid()};F.forEach(k=>d[k]=it[k]??'');d.updatedAt=Number(it.updatedAt)||Date.now();d.photo=null;
+    if(typeof it.photo==='string'&&it.photo.startsWith('data:image/')){try{d.photo=await (await fetch(it.photo)).blob()}catch{}}
+    await put(d);n++}
+  await reload();return n;
+}
+/* fiches added for Julien by Claude: imported once on each device */
+async function seed(){
+  try{const j=await (await fetch('seed.json',{cache:'no-store'})).json();const done=JSON.parse(ls.get('seeds')||'[]');
+    const todo=(j.items||[]).filter(i=>!done.includes(i.key));if(!todo.length)return;
+    const n=await importItems(todo);ls.set('seeds',JSON.stringify([...done,...todo.map(i=>i.key)]));if(n)toast(`${n} fiche${n>1?'s':''} ajoutée${n>1?'s':''} ✓`)}catch{}
+}
 $('impbtn').onclick=()=>$('imp').click();
 $('imp').onchange=async e=>{
   const f=e.target.files[0],m=$('stmsg');if(!f)return;m.className='msg';
   try{
     const j=JSON.parse(await f.text());if(!/^carnet-(laser|bois)$/.test(j.app)||!Array.isArray(j.items))throw new Error('ce fichier n’est pas une sauvegarde du carnet');
-    const have=new Set(items.map(i=>(i.nom||'')+'|'+i.updatedAt));let n=0;
-    for(const it of j.items){if(have.has((it.nom||'')+'|'+it.updatedAt))continue;const d={id:uid()};F.forEach(k=>d[k]=it[k]??'');d.updatedAt=Number(it.updatedAt)||Date.now();d.photo=null;
-      if(typeof it.photo==='string'&&it.photo.startsWith('data:image/')){try{d.photo=await (await fetch(it.photo)).blob()}catch{}}
-      await put(d);n++}
-    await reload();m.textContent=n?`${n} fiche${n>1?'s':''} restaurée${n>1?'s':''} ✓`:'Tout est déjà dans ton carnet.';
+    const n=await importItems(j.items);
+    m.textContent=n?`${n} fiche${n>1?'s':''} restaurée${n>1?'s':''} ✓`:'Tout est déjà dans ton carnet.';
   }catch(err){m.className='msg err';m.textContent='Échec : '+(err?.message||err)}
   e.target.value='';
 };
 
 (async()=>{
-  try{idb=await openDB();await reload()}catch(e){$('grid').innerHTML='<div class="empty">Impossible d’ouvrir le carnet sur cet appareil : '+esc(e?.message||e)+'</div>'}
+  try{idb=await openDB();await reload();await seed()}catch(e){$('grid').innerHTML='<div class="empty">Impossible d’ouvrir le carnet sur cet appareil : '+esc(e?.message||e)+'</div>'}
   try{navigator.storage?.persist?.()}catch{}
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});
+    let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||$('dlg').open||$('st').open)return;reloaded=true;location.reload()});
+  }
 })();
 }
 </script>
